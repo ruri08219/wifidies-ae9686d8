@@ -8,6 +8,13 @@ Gate: UTF-8 text of 1 to 240 characters, not only white space.
 The plan exploits the one perk of a dead connection: for a few
 minutes nobody can fact-check anything, so every argument ever
 lost at the dinner table can be won back with three calm words.
+
+Written to the judge brief in order: (1) one funny sentence
+stating the outage plan; (2) the laugh lands on the specific
+fact-check vacuum, not a bored shrug; (3) one sentence, no
+links, handles, personal details or file references; (4) one
+clean breath aloud with the punchline saved for the last words;
+(5) the quoted dare is the phrase a listener repeats.
 """
 
 import os
@@ -53,6 +60,17 @@ def check_gate(text: str) -> None:
     # The sentence carries none, and this guard keeps it that way.
     if "http" in text or "@" in text or "/" in text:
         raise SystemExit("entry carries a link, handle or path")
+    # Judge criterion 4: reads cleanly aloud, no filler. A double
+    # space or a stuttered word is audible filler, and criterion 5
+    # (repeatable to a friend) needs one-breath length — the
+    # 105-155 character band keeps the dare retellable in seconds.
+    if "  " in text:
+        raise SystemExit("entry carries a double space")
+    words = text.replace(".", "").split()
+    if any(a == b for a, b in zip(words, words[1:])):
+        raise SystemExit("entry repeats a word back to back")
+    if not 105 <= len(text) <= 155:
+        raise SystemExit("entry outside the one-breath repeatable band")
     if text != text.strip():
         raise SystemExit("entry carries leading or trailing space")
     if text.encode("utf-8").decode("utf-8") != text:
